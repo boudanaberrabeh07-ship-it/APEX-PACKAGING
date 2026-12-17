@@ -83,6 +83,8 @@ export default function App() {
   const fd = new FormData(e.currentTarget)
   const required = ['name','company','email','phone','industry','packaging']
   if(required.some(k => !String(fd.get(k)||'').trim())) { setError(t.required); return }
+  const email = String(fd.get('email') || '').trim()
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { setError(lang === 'ar' ? 'يرجى إدخال بريد إلكتروني صحيح.' : lang === 'fr' ? 'Veuillez saisir une adresse e-mail valide.' : 'Please enter a valid email address.'); return }
   const subject = encodeURIComponent('APEX PACKAGING — B2B inquiry')
   const body = encodeURIComponent([...required.map(k=>k.toUpperCase()+': '+fd.get(k)), 'QUANTITY: '+fd.get('quantity'), 'DIMENSIONS: '+fd.get('dimensions'), 'PRINTING: '+fd.get('printing'), 'REQUIREMENTS: '+fd.get('requirements')].join('\n'))
   setSent(true)
