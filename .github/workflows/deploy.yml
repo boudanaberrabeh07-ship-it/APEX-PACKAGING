@@ -1,33 +1,55 @@
 name: Deploy APEX PACKAGING website
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      # Explicitly configure Pages for artifact-based GitHub Actions deployment.
+      # This prevents GitHub from also publishing the repository source through Jekyll.
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - name: Install dependencies
         run: npm install
+
       - name: Build website
         run: npm run build
-      - name: Upload artifact
+
+      - name: Verify production output
+        run: |
+          test -s dist/index.html
+          grep -q 'assets/' dist/index.html
+          echo "Production build contains an HTML entry point and bundled assets."
+
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
+
   deploy:
     environment:
       name: github-pages
